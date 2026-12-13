@@ -9,22 +9,13 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/times.css">
 </head>
-<body>
+<body data-page="index.html" data-loc="1">
 <div id="sky"></div><div id="stars"></div>
-<header class="top">
-  <div class="wrap bar">
-    <div class="brand"><span class="ar">مواقيت الصلاة</span><h1>Prayer times</h1></div>
-    <div class="loc">
-      <button class="btn pri" id="gps" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Use my location</button>
-      <select id="city" aria-label="Choose a city"></select>
-    </div>
-  </div>
-  <nav class="wrap nav" aria-label="Pages"><a href="index.html" aria-current="page">Prayer times</a><a href="surah.html">Surahs</a><a href="dhikr.html">Dhikr</a></nav>
-  <p class="wrap msg" id="locmsg"></p>
-</header>
-<section class="hero wrap">
+<div class="app">
+<aside class="side" id="side"></aside>
+<main class="main tp">
   <div class="panel dialbox">
-    <svg id="dial" viewBox="0 0 440 440" role="img" aria-label="24-hour dial of prayer windows and forbidden times"></svg>
+    <svg id="dial" viewBox="-45 -8 540 456" role="img" aria-label="24-hour dial of prayer windows and forbidden times"></svg>
     <div class="datenav">
       <button class="btn" id="prev" type="button" aria-label="Previous day">‹</button>
       <span id="dlabel"></span>
@@ -32,82 +23,32 @@
       <button class="btn" id="today" type="button">Today</button>
     </div>
   </div>
-  <div class="status">
+  <div class="right">
     <div class="ban" id="ban"></div>
-    <div class="panel st">
-      <p class="lbl">Right now</p>
-      <h2 id="curName"></h2>
-      <p id="curRange"></p>
-      <div class="prog"><i id="curBar"></i></div>
-      <p id="curLeft"></p>
-    </div>
-    <div class="panel st">
-      <p class="lbl">Next prayer</p>
-      <h2 id="nextName"></h2>
-      <p class="count" id="nextCount"></p>
-      <p id="nextAt"></p>
-    </div>
-    <div class="quad">
-      <div class="panel"><p class="lbl">Sehri ends</p><b id="q1"></b></div>
-      <div class="panel"><p class="lbl">Iftar</p><b id="q2"></b></div>
-      <div class="panel"><p class="lbl">Sunrise</p><b id="q3"></b></div>
-      <div class="panel"><p class="lbl">Sunset</p><b id="q4"></b></div>
-    </div>
-    <p class="meta" id="meta"></p>
-  </div>
-</section>
-<section class="wrap">
-  <h2>The day's schedule</h2>
-  <p class="sub">Every prayer with when it starts and ends, in the order they happen. The thin bar under each card shows where it falls in the 24-hour day.</p>
-  <div class="cards" id="cards"></div>
-</section>
-<section class="wrap">
-  <h2>Forbidden and disliked times</h2>
-  <p class="sub">Red rows are forbidden for any salah. Dashed rows are times when only voluntary (nafl) prayers are disliked; obligatory and make-up prayers are still fine then.</p>
-  <div class="bl" id="bans"></div>
-</section>
-<section class="wrap">
-  <h2>How the sun sets the times</h2>
-  <p class="sub">Each time is a moment in the sun's path. Fajr starts when the sun is a set angle below the horizon before dawn, and Isha when it sinks to that angle after dusk. Dhuhr starts just after the sun's highest point. Asr starts when a shadow is twice an object's length (Hanafi) or equal to it (Standard).</p>
-  <div class="panel chart"><svg id="alt" height="300" role="img" aria-label="Sun altitude through the day with prayer markers"></svg></div>
-</section>
-<section class="wrap">
-  <h2>Settings</h2>
-  <p class="sub">These are saved in this browser.</p>
-  <div class="set">
-    <div class="panel">
-      <label for="method">Calculation method</label>
-      <select id="method"></select>
-      <p id="mnote"></p>
-    </div>
-    <div class="panel">
-      <label>Asr calculation</label>
-      <div class="seg" id="asrseg">
-        <button type="button" data-v="hanafi">Hanafi (2× shadow)</button>
-        <button type="button" data-v="std">Standard (1× shadow)</button>
+    <div class="two">
+      <div class="panel st">
+        <p class="lbl">Right now</p>
+        <h2 id="curName"></h2>
+        <p id="curRange"></p>
+        <div class="prog"><i id="curBar"></i></div>
+        <p id="curLeft"></p>
       </div>
-      <p>Hanafi is the norm in Bangladesh, India and Pakistan.</p>
-    </div>
-    <div class="panel">
-      <label for="banlen">Forbidden time at sunrise and sunset</label>
-      <select id="banlen"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="23">23 minutes</option></select>
-      <p>How long after sunrise and before sunset counts as forbidden. Zawal is 5 minutes before the sun's highest point until Dhuhr.</p>
-    </div>
-    <div class="panel">
-      <label for="lat">Exact coordinates</label>
-      <div class="xy">
-        <input id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude">
-        <input id="lng" inputmode="decimal" placeholder="Longitude" aria-label="Longitude">
-        <button class="btn" id="setxy" type="button">Set</button>
+      <div class="panel st">
+        <p class="lbl">Next prayer</p>
+        <h2 id="nextName"></h2>
+        <p class="count" id="nextCount"></p>
+        <p id="nextAt"></p>
       </div>
-      <p>Uses your device's time zone. Choose a city instead for another time zone.</p>
+    </div>
+    <div class="panel list">
+      <div id="rows"></div>
+      <p class="nafl" id="nafl"></p>
     </div>
   </div>
-</section>
-<footer class="wrap">
-  <p>All times are calculated in your browser from the sun's position; no data is sent anywhere. Calculated times can differ by a minute or two from your local mosque's timetable, so follow your mosque where they differ. Forbidden-time lengths vary between scholars; adjust them in the settings above.</p>
-</footer>
+</main>
+</div>
 <script src="js/core.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/times.js"></script>
 </body>
 </html>

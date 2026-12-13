@@ -30,7 +30,7 @@ function drawDial(){
   $('dial').innerHTML=o.join('');
 }
 
-/* ---------- cards & bans ---------- */
+/* ---------- schedule list ---------- */
 const NOTE={
   tahajjud:w=>`Last third of the night. Pray Witr before Fajr ends.`,
   fajr:w=>`Sehri ends when Fajr begins. Ends at sunrise.`,
@@ -43,46 +43,16 @@ const NOTE={
   maghrib:w=>`Iftar time. Best prayed early.`,
   isha:w=>`Best before midnight (${tf(w.mid)}). Valid until Fajr.`
 };
-const KIND={fard:'Obligatory',ban:'Forbidden',nafl:'Voluntary'};
+const TAG={fajr:'Sehri ends',maghrib:'Iftar'};
 function strip(v,w,cls=''){const c=clip(v,w)||[0,0];return`<div class="strip ${cls}"><i style="left:${(c[0]/24*100).toFixed(2)}%;width:${Math.max(.6,(c[1]-c[0])/24*100).toFixed(2)}%"></i></div>`}
-function drawCards(){
+function drawList(){
   const v=V,order=['fajr','sunrise','duha','zawal','dhuhr','asr','ghurub','maghrib','isha'];
   const list=[v.L.find(w=>w.k==='tahajjud'&&w.day===-1),...order.map(k=>v.L.find(w=>w.k===k&&w.day===0))];
-  $('cards').innerHTML=list.map(w=>`<article class="panel card ${w.kind==='ban'?'ban':''}" data-k="${w.k}${w.day}" style="--c:${w.c}"><header><h3>${w.n}</h3><span class="ar">${w.a}</span></header><p class="tm">${tf(w.s)} <small>to</small> ${tf(w.e)}</p><span class="tag">${KIND[w.kind]} · ${dur(w.e-w.s)}</span><p class="nt">${NOTE[w.k](w)}</p>${strip(v,w)}</article>`).join('');
-  const bl=['sunrise','afterFajr','zawal','afterAsr','ghurub'].map(k=>v.L.find(w=>w.k===k&&w.day===0));
-  const why={sunrise:'From sunrise until the sun has fully risen',zawal:'When the sun stands at its zenith, until it starts to decline',ghurub:'From when the sun turns pale until it has fully set',afterFajr:'After praying Fajr, until sunrise: nafl disliked',afterAsr:'After praying Asr, until the sunset forbidden time: nafl disliked'};
-  $('bans').innerHTML=bl.map(w=>`<div class="panel br" style="--c:${w.c}"><div><b style="color:${w.kind==='ban'?'#ff8a96':'#ffc2c9'}">${w.kind==='ban'?(w.k==='ghurub'?'Before sunset':w.n):w.n}</b><p>${why[w.k]}</p><p class="t">${tf(w.s)} – ${tf(w.e)} · ${dur(w.e-w.s)}</p></div><div>${strip(v,w,w.kind==='makruh'?'dash':'')}<div class="hrs"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div></div>`).join('');
-  const d=v.D[1];
-  $('q1').textContent=tf(d.fajr);$('q2').textContent=tf(d.maghrib);$('q3').textContent=tf(d.sunrise);$('q4').textContent=tf(d.sunset);
+  $('rows').innerHTML=list.map(w=>`<div class="row k-${w.kind}" data-k="${w.k}${w.day}" style="--c:${w.c}" title="${NOTE[w.k](w)}"><span class="rn"><b>${w.k==='ghurub'?'Before sunset':w.n}</b><span class="ar">${w.a}</span>${TAG[w.k]?`<em>${TAG[w.k]}</em>`:''}</span><span class="rt">${tf(w.s)} – ${tf(w.e)}</span>${strip(v,w)}</div>`).join('');
+  const aa=v.L.find(w=>w.k==='afterAsr'&&w.day===0);
+  $('nafl').textContent=`Red rows are forbidden for any salah. Voluntary (nafl) prayer is also disliked after the Fajr prayer until sunrise, and after the Asr prayer until ${tf(aa.e)}.`;
   $('dlabel').textContent=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(Date.UTC(v.p.y,v.p.m-1,v.p.d));
-  const mk=methodKey();
-  $('meta').textContent=`${M[mk].n}${S.method==='auto'?' (auto)':''} · Asr: ${S.asr==='hanafi'?'Hanafi':'Standard'} · ${S.loc.lat.toFixed(4)}, ${S.loc.lng.toFixed(4)} · ${S.loc.tz}`;
 }
-
-/* ---------- altitude chart ---------- */
-function drawAlt(){
-  if(!V)return;const v=V,svg=$('alt'),W=Math.max(300,svg.clientWidth||700),H=300,pl=38,pr=10,pt0=40,pb=24;
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const pts=[];for(let t=v.ds;t<=v.de;t+=6e5)pts.push([t,altAt(t)]);
-  const mx=Math.max(...pts.map(p=>p[1])),mn=Math.min(...pts.map(p=>p[1]));
-  const y1=Math.max(30,Math.ceil((mx+5)/10)*10),y0=Math.min(-30,Math.floor((mn-5)/10)*10);
-  const X=t=>pl+(t-v.ds)/(v.de-v.ds)*(W-pl-pr),Y=a=>pt0+(y1-a)/(y1-y0)*(H-pt0-pb);
-  const fa=M[methodKey()].f,o=[];
-  o.push(`<rect x="${pl}" y="${Y(0)}" width="${W-pl-pr}" height="${Y(y0)-Y(0)}" fill="rgba(5,7,25,.45)"/><rect x="${pl}" y="${Y(0)}" width="${W-pl-pr}" height="${Y(-fa)-Y(0)}" fill="rgba(140,120,220,.16)"/>`);
-  for(let a=Math.ceil(y0/30)*30;a<=y1;a+=30)o.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(a)}" y2="${Y(a)}" stroke="rgba(255,255,255,.08)"/><text x="${pl-6}" y="${Y(a)+4}" text-anchor="end">${a}°</text>`);
-  o.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.55)"/><text x="${W-pr-4}" y="${Y(0)-5}" text-anchor="end">Horizon</text>`);
-  o.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(-fa)}" y2="${Y(-fa)}" stroke="#7fb4ff" stroke-dasharray="4 4"/><text x="${W-pr-4}" y="${Y(-fa)+14}" text-anchor="end">Fajr angle −${fa}°</text>`);
-  for(let h=0;h<=24;h+=3){const x=pl+h/24*(W-pl-pr);o.push(`<text x="${x}" y="${H-6}" text-anchor="middle">${h%24===0?'12a':h===12?'12p':h<12?h+'a':(h-12)+'p'}</text>`)}
-  const path=pts.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('');
-  const area=`M${X(pts[0][0])} ${Y(0)}`+pts.map(p=>`L${X(p[0]).toFixed(1)} ${Y(Math.max(0,p[1])).toFixed(1)}`).join('')+`L${X(pts[pts.length-1][0])} ${Y(0)}Z`;
-  o.push(`<path d="${area}" fill="rgba(255,211,107,.22)"/><path d="${path}" fill="none" stroke="#ffd36b" stroke-width="2.5"/>`);
-  const mks=v.L.filter(w=>w.day===0&&w.kind==='fard').map(w=>({n:w.n,t:w.s,c:w.c}));const d=v.D[1];
-  mks.push({n:'Sunrise',t:d.sunrise,c:'#ffd9a0'});mks.sort((a,b)=>a.t-b.t);
-  mks.forEach((m,i)=>{if(!isFinite(m.t)||m.t<v.ds||m.t>v.de)return;const x=X(m.t),a=altAt(m.t),ly=i%2?28:14;o.push(`<line x1="${x}" x2="${x}" y1="${ly+4}" y2="${Y(a)}" stroke="${m.c}" stroke-dasharray="2 3" opacity=".8"/><circle cx="${x}" cy="${Y(a)}" r="4.5" fill="${m.c}" stroke="#0b0f2a" stroke-width="1.5"/><text x="${x}" y="${ly}" text-anchor="middle" style="fill:${m.c};font-weight:600">${m.n}</text>`)});
-  const now=Date.now();if(now>=v.ds&&now<v.de){const x=X(now),a=altAt(now);o.push(`<line x1="${x}" x2="${x}" y1="${pt0}" y2="${H-pb}" stroke="#fff" stroke-width="1.5"/><circle cx="${x}" cy="${Y(a)}" r="7" fill="#fff6d6" stroke="#ffb13b" stroke-width="2"/><text x="${x+6}" y="${H-pb-6}">Now ${a.toFixed(0)}°</text>`)}
-  svg.innerHTML=o.join('');
-}
-const ro=new ResizeObserver(()=>drawAlt());ro.observe($('alt'));
 
 /* ---------- live ---------- */
 function live(){
@@ -93,19 +63,19 @@ function live(){
   const next=L.filter(w=>w.kind==='fard'&&w.s>now).sort((a,b)=>a.s-b.s)[0],nb=L.filter(w=>w.kind==='ban'&&w.s>now).sort((a,b)=>a.s-b.s)[0];
   const B=$('ban');
   if(ban){B.className='ban on';B.innerHTML=`<b>Forbidden time now: ${ban.n==='Sunset'?'before sunset':ban.n.toLowerCase()}</b><p>Don't start a salah until ${tf(ban.e)}. Ends in ${clock(ban.e-now)}.</p>`}
-  else{B.className='ban';B.innerHTML=`<b>Not a forbidden time</b><p>${nb?`Next forbidden time: ${nb.n==='Sunset'?'before sunset':nb.n} ${tf(nb.s)} – ${tf(nb.e)}, in ${dur(nb.s-now)}.`:''}</p>${mk?`<p class="mk">Voluntary prayers are disliked now (${mk.n.toLowerCase()}), until ${tf(mk.e)}.</p>`:''}`}
+  else{B.className='ban';B.innerHTML=`<b>Not a forbidden time</b><p>${nb?`Next: ${nb.n==='Sunset'?'before sunset':nb.n.toLowerCase()} ${tf(nb.s)} – ${tf(nb.e)}, in ${dur(nb.s-now)}.`:''}</p>${mk?`<p class="mk">Voluntary prayers are disliked now, until ${tf(mk.e)}.</p>`:''}`}
   const show=cur||nf;
   if(show){
     $('curName').innerHTML=`${show.n}<span class="ar">${show.a}</span>`;
     $('curRange').textContent=`${tf(show.s)} – ${tf(show.e)}${cur&&nf?` · ${nf.n} time too`:''}`;
     $('curBar').style.width=((now-show.s)/(show.e-show.s)*100).toFixed(2)+'%';$('curBar').style.background=show.c;
-    $('curLeft').textContent=`${dur(show.e-now)} left${cur&&cur.k==='isha'&&now<cur.mid?` · best before midnight, ${tf(cur.mid)}`:''}`;
+    $('curLeft').textContent=`${dur(show.e-now)} left${cur&&cur.k==='isha'&&now<cur.mid?` · best before ${tf(cur.mid)}`:''}`;
   }else{
-    $('curName').textContent=ban?'Forbidden time':'Between prayers';$('curRange').textContent=ban?`${tf(ban.s)} – ${tf(ban.e)}`:'';$('curBar').style.width='0';$('curLeft').textContent='No obligatory prayer is due right now.';
+    $('curName').textContent=ban?'Forbidden time':'Between prayers';$('curRange').textContent=ban?`${tf(ban.s)} – ${tf(ban.e)}`:'';$('curBar').style.width='0';$('curLeft').textContent='No obligatory prayer is due now.';
   }
   if(next){$('nextName').innerHTML=`${next.n}<span class="ar">${next.a}</span>`;$('nextCount').textContent=clock(next.s-now);$('nextAt').textContent=`Starts at ${tf(next.s)}`}
-  document.querySelectorAll('.card.cur').forEach(c=>c.classList.remove('cur'));
-  if(viewOff===0&&V&&(cur||nf)){const w=cur||nf,el=document.querySelector(`.card[data-k="${w.k}${w.day}"]`);if(el)el.classList.add('cur')}
+  document.querySelectorAll('.row.cur').forEach(c=>c.classList.remove('cur'));
+  if(viewOff===0&&V&&(cur||nf||ban)){const w=ban||cur||nf,el=document.querySelector(`.row[data-k="${w.k}${w.day}"]`);if(el)el.classList.add('cur')}
   const nd=$('needle');
   if(V&&now>=V.ds&&now<V.de){nd.style.display='';nd.setAttribute('transform',`rotate(${deg(hr(V,now))} ${C} ${C})`)}else if(nd)nd.style.display='none';
   if($('c1')){
@@ -113,49 +83,16 @@ function live(){
     else{const d=V.D[1];$('c1').textContent=$('dlabel').textContent.replace(/, \d{4}$/,'');$('c2').textContent=dur(d.sunset-d.sunrise);$('c3').textContent='of daylight'}
   }
 }
-
 function render(){
   V=viewOff===0&&LV?LV:build(viewDate());
-  drawDial();drawCards();drawAlt();
+  drawDial();drawList();
 }
-
-/* ---------- controls ---------- */
-function fillCity(){
-  const gpsOpt=S.loc.src!=='city'?`<option value="me" selected>${S.loc.name}</option>`:'';
-  $('city').innerHTML=gpsOpt+CITIES.map(([g,list])=>`<optgroup label="${g}">${list.map(c=>{const sel=S.loc.src==='city'&&S.loc.name===c[0]?' selected':'';return`<option value="${c[0]}"${sel}>${c[0]}</option>`}).join('')}</optgroup>`).join('');
-}
-function fillMethod(){
-  const a=autoMethod(S.loc.lat,S.loc.lng);
-  $('method').innerHTML=`<option value="auto">Auto for this location (${M[a].n})</option>`+Object.entries(M).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');
-  $('method').value=S.method;
-  const m=M[methodKey()];$('mnote').textContent=`Fajr at ${m.f}° below the horizon; Isha ${m.im?m.im+' minutes after Maghrib':'at '+m.i+'°'}${m.mg?'; Maghrib at '+m.mg+'°':''}.`;
-  document.querySelectorAll('#asrseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.asr));
-  $('banlen').value=String(S.ban);$('lat').value=S.loc.lat.toFixed(4);$('lng').value=S.loc.lng.toFixed(4);
-}
-function setLoc(l,msg){S.loc=l;save();viewOff=0;liveKey='';fillCity();fillMethod();live();render();sky();if(msg!=null)$('locmsg').textContent=msg}
-const km=(a,b,c,d)=>{const x=dsin((c-a)/2)**2+dcos(a)*dcos(c)*dsin((d-b)/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-function gps(auto){
-  const fail=()=>{$('locmsg').textContent=`Couldn't read your location here${auto?'':' (the browser blocked or timed out)'}. Showing ${S.loc.name}. Choose a city or enter coordinates in Settings.`};
-  if(!('geolocation' in navigator))return fail();
-  $('locmsg').textContent='Finding your location…';
-  let done=false;const to=setTimeout(()=>{if(!done){done=true;fail()}},12000);
-  try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(to);const lat=p.coords.latitude,lng=p.coords.longitude;let best=null,bd=1e9;for(const c of ALL){const d=km(lat,lng,c.lat,c.lng);if(d<bd){bd=d;best=c}}const name=bd<40?`Near ${best.name}`:'My location';setLoc({name,lat,lng,tz:BROWSER_TZ,src:'gps'},`Using your device location (accurate to about ${Math.round(p.coords.accuracy)} m).`)},()=>{if(done)return;done=true;clearTimeout(to);fail()},{timeout:10000,maximumAge:6e5})}catch(e){done=true;clearTimeout(to);fail()}
-}
-$('gps').addEventListener('click',()=>gps(false));
-$('city').addEventListener('change',e=>{const c=ALL.find(x=>x.name===e.target.value);if(c)setLoc({...c},`Showing ${c.name}.`)});
-$('method').addEventListener('change',e=>{S.method=e.target.value;save();liveKey='';fillMethod();live();render()});
-$('asrseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.asr=b.dataset.v;save();liveKey='';fillMethod();live();render()});
-$('banlen').addEventListener('change',e=>{S.ban=+e.target.value;save();liveKey='';live();render()});
-$('setxy').addEventListener('click',()=>{const lat=parseFloat($('lat').value),lng=parseFloat($('lng').value);if(!(Math.abs(lat)<=90&&Math.abs(lng)<=180)){$('locmsg').textContent='Enter a latitude between −90 and 90 and a longitude between −180 and 180.';return}setLoc({name:`${lat.toFixed(3)}, ${lng.toFixed(3)}`,lat,lng,tz:BROWSER_TZ,src:'manual'},'Using the coordinates you entered.')});
+window.onSettings=()=>{live();render();live();sky()};
 $('prev').addEventListener('click',()=>{viewOff--;render();live()});
 $('next').addEventListener('click',()=>{viewOff++;render();live()});
 $('today').addEventListener('click',()=>{viewOff=0;render();live()});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
-
-/* ---------- start ---------- */
-fillCity();fillMethod();live();render();live();sky();
-$('locmsg').textContent=`Showing ${S.loc.name}.`;
-if(!hadSaved||S.loc.src==='gps')gps(true);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,dialog *'))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+live();render();live();sky();
 setInterval(live,1000);
-setInterval(()=>{sky();drawAlt()},60000);
+setInterval(sky,60000);
 }

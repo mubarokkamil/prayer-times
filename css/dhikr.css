@@ -20,3 +20,4 @@
 .qn h4{margin:0;font-size:20px}
 .qn .how{margin:6px 0 4px;color:var(--mute);font-size:15px;line-height:1.7}
 .qn .how.bs{font-size:15px}
+@media(min-width:1280px){.dgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dk:nth-child(2){grid-column:span 2}}

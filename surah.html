@@ -9,22 +9,18 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/surah.css">
 </head>
-<body>
+<body data-page="surah.html" data-loc="0">
 <div id="sky"></div><div id="stars"></div>
-<header class="top">
-  <div class="wrap bar">
-    <div class="brand"><span class="ar">السور القصيرة</span><h1>Short surahs</h1></div>
-  </div>
-  <nav class="wrap nav" aria-label="Pages"><a href="index.html">Prayer times</a><a href="surah.html" aria-current="page">Surahs</a><a href="dhikr.html">Dhikr</a></nav>
-</header>
-<section class="wrap">
-  <p class="sub">15 short surahs to recite after Al-Fatiha. Tap a card to read it, with Arabic, Bangla pronunciation and Bangla meaning.</p>
+<div class="app">
+<aside class="side" id="side"></aside>
+<main class="main pad">
+  <h1 class="pt">Short surahs <span class="ar">السور القصيرة</span></h1>
   <div class="sgrid" id="surahs"></div>
-</section>
-<footer class="wrap">
-  <p>Quran text: Tanzil Uthmani edition. Bangla meaning: Muhiuddin Khan translation (Tanzil / Al-Quran Cloud). Bangla pronunciation guides are approximate; learn the recitation (tajweed) from a teacher.</p>
-</footer>
+  <p class="dnote">Quran text: Tanzil Uthmani edition. Bangla meaning: Muhiuddin Khan translation (Tanzil / Al-Quran Cloud). Pronunciation guides are approximate; learn the recitation (tajweed) from a teacher.</p>
+</main>
+</div>
 <script src="js/core.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/surah-data.js"></script>
 <script src="js/surah.js"></script>
 </body>

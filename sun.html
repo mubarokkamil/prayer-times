@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sun.css">
+</head>
+<body data-page="sun.html" data-loc="1">
+<div id="sky"></div><div id="stars"></div>
+<div class="app">
+<aside class="side" id="side"></aside>
+<main class="main pad">
+  <h1 class="pt">Sun chart <span class="ar">مسار الشمس</span></h1>
+  <p class="sub">Each time is a moment in the sun's path. Fajr starts when the sun is a set angle below the horizon before dawn, and Isha when it sinks to that angle after dusk. Dhuhr starts just after the sun's highest point. Asr starts when a shadow is twice an object's length (Hanafi) or equal to it (Standard).</p>
+  <div class="panel chart"><svg id="alt" height="400" role="img" aria-label="Sun altitude through the day with prayer markers"></svg></div>
+</main>
+</div>
+<script src="js/core.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/sun.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ function drawPanel(){
 }
 function refresh(){
   const now=Date.now(),t=ymdAt(now),key=skey()+'|'+t.y+'-'+t.m+'-'+t.d;
-  if(key!==dayKey){dayKey=key;LV=build(t);V=LV;$('dloc').textContent=`Times for ${S.loc.name} · ${S.loc.tz}. Change the location on the Prayer times page.`;drawTabs()}
+  if(key!==dayKey){dayKey=key;LV=build(t);V=LV;$('dloc').textContent=`Times for ${S.loc.name} · ${S.loc.tz}.`;drawTabs()}
   const cur=LV.L.find(w=>w.kind==='fard'&&now>=w.s&&now<w.e),next=LV.L.filter(w=>w.kind==='fard'&&w.s>now).sort((a,b)=>a.s-b.s)[0];
   const nowK=cur&&PR.includes(cur.k)?cur.k:null;
   if(!userTab){const k=nowK||(next&&PR.includes(next.k)?next.k:null);if(k&&k!==tab){tab=k;drawTabs()}}
@@ -24,6 +24,6 @@ function refresh(){
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;tab=b.dataset.k;userTab=true;drawTabs();refresh();$('tab-'+tab).focus()});
 $('ptabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();tab=PR[(PR.indexOf(tab)+d+PR.length)%PR.length];userTab=true;drawTabs();refresh();$('tab-'+tab).focus()});
 refresh();sky();
-if(!hadSaved&&'geolocation' in navigator){try{navigator.geolocation.getCurrentPosition(p=>{S.loc={name:'My location',lat:p.coords.latitude,lng:p.coords.longitude,tz:BROWSER_TZ,src:'gps'};save();refresh()},()=>{},{timeout:8000,maximumAge:6e5})}catch(e){}}
+window.onSettings=()=>{dayKey='';refresh()};
 setInterval(refresh,15000);setInterval(sky,60000);
 }
